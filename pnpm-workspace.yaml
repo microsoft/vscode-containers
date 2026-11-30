@@ -8,9 +8,10 @@ packages:
   - packages/compose-language-service
 
 minimumReleaseAge: 10080 # One week in minutes
-minimumReleaseAgeExclude:
-  # Remove after 2026-10-22, when eng satisfies the one-week policy.
-  - "@microsoft/vscode-azext-eng"
+minimumReleaseAgeExclude: []
+
+# Normalizes Azure Artifacts feed resolutions so the lockfile stays registry-agnostic
+pnpmfile: scripts/pnpmfile.mjs
 
 allowBuilds:
   esbuild: true

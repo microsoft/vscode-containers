@@ -14,6 +14,15 @@ explicitly about updating that file.
 - **`extensions/vscode-docker/CHANGELOG.md`** — Same as above.
 - **`NOTICE.html`** — A generated, curated artifact; never hand-edit it.
 
+## Installing dependencies
+
+- If `pnpm install` fails with `401 Unauthorized` from the `azcode` feed, or can't reach `registry.npmjs.org` on a Microsoft machine, the user's one-time feed setup is missing or broken. Point them to the Package registry section of `docs/build-and-dev.md`:
+  - pnpm's global config (`pnpm config set -g`) needs a `tokenHelper` for the `azcode` feed, pointing at the absolute path of `scripts/azcode-token.cmd` or `scripts/azcode-token.sh` in an existing clone. `scripts/pnpmfile.mjs` detects it and switches this repository to `azcode`.
+  - If the script fails, they need `az login --tenant 72f988bf-86f1-41af-91ab-2d7cd011db47`.
+  - If the script prints a token but the feed still returns `401`/`403`, they need the `azcodeazdoar-ozy2` CoreIdentity entitlement.
+  - If `pnpm` fails inside Corepack, they need a global non-Corepack pnpm and `corepack disable pnpm`.
+- Never add a checked-in `.npmrc`, and never print or commit feed tokens.
+
 ## Reviewing pull requests
 
 This repository ships its own review skills under `.github/skills/`. When asked to
