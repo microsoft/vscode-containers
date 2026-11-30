@@ -22,7 +22,7 @@
         "clean": "pnpm -r --parallel run clean",
         "all": "pnpm clean && pnpm lint && pnpm build && pnpm package && pnpm test"
     },
-    "packageManager": "pnpm@11.8.0",
+    "packageManager": "pnpm@12.23.0",
     "engines": {
         "vscode": "^1.105.0"
     },
