@@ -193,7 +193,7 @@
     "vscode-containers.config.containers.images.description": "要为容器镜像显示的次要属性 (数组)。可选元素包括：CreatedTime、FullTag、ImageId、Registry、RegistryAndPath、Repository、RepositoryName、RepositoryNameShort、RepositoryNameAndTag、Tag 和 Size",
     "vscode-containers.config.containers.images.label": "要为镜像显示的主要属性：CreatedTime、FullTag、ImageId、Registry、RegistryAndPath、Repository、RepositoryName、RepositoryNameShort、RepositoryNameAndTag、Tag 或 Size",
     "vscode-containers.config.containers.images.sortBy": "用于对“镜像”视图中的镜像进行排序的属性：CreatedTime、CreatedTimeReverse、Label、LabelReverse、Size 或 SizeReverse",
-    "vscode-containers.config.containers.images.checkForOutdatedImages": "在每个 Visual Studio Code 会话中检查一次基础镜像是否已过期",
+    "vscode-containers.config.containers.images.checkForOutdatedImages": "在每个 Visual Studio Code 会话中检查一次基础镜像是否为最新版本",
     "vscode-containers.config.containers.networks.groupBy": "用于对“网络”视图中的网络进行分组的属性：CreatedTime、NetworkDriver、NetworkId、NetworkName 或 None",
     "vscode-containers.config.containers.networks.description": "要为容器网络显示的次要属性 (数组)。可选元素包括 CreatedTime、NetworkDriver、NetworkId 和 NetworkName",
     "vscode-containers.config.containers.networks.label": "要为容器网络显示的主要属性：CreatedTime、NetworkDriver、NetworkId 或 NetworkName",

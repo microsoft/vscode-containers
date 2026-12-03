@@ -135,19 +135,21 @@ async function filterTreeView(
 
     const quickPick = vscode.window.createQuickPick();
     // Whole strings per tree, rather than a tree name inserted into one string, so each can be translated naturally
-    quickPick.placeholder =
-        treePrefix === "images"
-            ? vscode.l10n.t(
-                  "Filter images... (Press Enter to apply, Esc to cancel)"
-              )
-            : vscode.l10n.t(
-                  "Filter containers... (Press Enter to apply, Esc to cancel)"
-              );
+    switch (treePrefix) {
+        case "containers":
+            quickPick.placeholder = vscode.l10n.t(
+                "Filter containers... (Press Enter to apply, Esc to cancel)"
+            );
+            quickPick.title = vscode.l10n.t("Filter Containers");
+            break;
+        case "images":
+            quickPick.placeholder = vscode.l10n.t(
+                "Filter images... (Press Enter to apply, Esc to cancel)"
+            );
+            quickPick.title = vscode.l10n.t("Filter Images");
+            break;
+    }
     quickPick.value = currentFilter.filterText;
-    quickPick.title =
-        treePrefix === "images"
-            ? vscode.l10n.t("Filter Images")
-            : vscode.l10n.t("Filter Containers");
 
     if (currentFilter.isActive) {
         quickPick.items = [
