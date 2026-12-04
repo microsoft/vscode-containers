@@ -22,14 +22,13 @@
         "clean": "pnpm -r --parallel run clean",
         "all": "pnpm clean && pnpm lint && pnpm build && pnpm package && pnpm test"
     },
-    "packageManager": "pnpm@11.8.0",
+    "packageManager": "pnpm@12.23.0",
     "engines": {
         "vscode": "^1.105.0"
     },
     "devDependencies": {
-        "@microsoft/vscode-azext-eng": "^1.1.0-alpha.3",
+        "@microsoft/vscode-azext-eng": "^1.2.0",
         "@types/node": "22.x",
-        "@types/vscode": "1.109.0",
-        "@typescript/native": "npm:typescript@7.0.2"
+        "@types/vscode": "1.109.0"
     }
 }

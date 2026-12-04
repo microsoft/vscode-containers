@@ -16,16 +16,8 @@ import { selectComposeLogsCommand } from '../selectCommandTemplate';
 
 type ComposeGroupNode = ContainerGroupTreeItem | ComposeProfileGroupTreeItem;
 
-export async function composeGroupLogs(context: IActionContext, node: ComposeGroupNode): Promise<void> {
-    return composeGroup<LogsCommandOptions>(context, async (client, options) => {
-        const labels = await getComposeGroupLabels(node);
-        const workingDirectory = labels && getComposeWorkingDirectory(labels);
-
-        if (!workingDirectory) {
-            context.errorHandling.suppressReportIssue = true;
-            throw new Error(l10n.t('Unable to determine compose project info for group \'{0}\'.', getProjectLabel(node)));
-        }
-
+export async function composeGroupLogs(context: IActionContext, node?: ComposeGroupNode): Promise<void> {
+    return composeGroup<LogsCommandOptions>(context, async (client, options, workingDirectory) => {
         const folder = workspace.getWorkspaceFolder(Uri.file(workingDirectory)) ?? Uri.file(workingDirectory);
 
         const composeFilesString = options.files?.map(file => `-f "${file}"`).join(' ');
@@ -55,8 +47,8 @@ type AdditionalOptions<TOptions extends CommonOrchestratorCommandOptions> = Omit
 
 async function composeGroup<TOptions extends CommonOrchestratorCommandOptions>(
     context: IActionContext,
-    composeCommandCallback: (client: IContainerOrchestratorClient, options: TOptions) => Promise<VoidCommandResponse>,
-    node: ComposeGroupNode,
+    composeCommandCallback: (client: IContainerOrchestratorClient, options: TOptions, workingDirectory: string) => Promise<VoidCommandResponse>,
+    node: ComposeGroupNode | undefined,
     commandName: string = '<command>',
     additionalOptions?: AdditionalOptions<TOptions>
 ): Promise<void> {
@@ -97,7 +89,7 @@ async function composeGroup<TOptions extends CommonOrchestratorCommandOptions>(
         cwd: workingDirectory,
     });
 
-    await taskCRF.getCommandRunner()(composeCommandCallback(client, options));
+    await taskCRF.getCommandRunner()(composeCommandCallback(client, options, workingDirectory));
 }
 
 /**
@@ -225,4 +217,3 @@ export async function resolveComposeProfileArguments(
 
     return { profileArg, servicesArg };
 }
-

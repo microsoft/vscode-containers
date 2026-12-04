@@ -14,7 +14,8 @@ If something seems wrong with [the README file](README.md) or [the Container Too
 To contribute bug fixes, features, or design changes:
   * Clone the repository locally and open in VS Code.
   * Install [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) and [esbuild Problem Matchers](https://marketplace.visualstudio.com/items?itemName=connor4312.esbuild-problem-matchers) for Visual Studio Code.
-  * Open the terminal (<kbd>CTRL</kbd>+ <kbd>\`</kbd> by default) and run `npm install`.
+  * Install the prerequisites in [Building and developing](docs/build-and-dev.md). Microsoft developers, also do the one-time [Package registry](docs/build-and-dev.md#package-registry) setup.
+  * Open the terminal (<kbd>CTRL</kbd>+ <kbd>\`</kbd> by default) and run `pnpm install`.
   * To build, open the Command Palette (<kbd>F1</kbd> by default) and type in `Tasks: Run Build Task`.
   * Debug: press <kbd>F5</kbd> (by default) to start debugging the extension.
 
