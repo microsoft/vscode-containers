@@ -147,6 +147,30 @@ suite("(unit) composeGroup", () => {
             assert.strictEqual(context.errorHandling.suppressReportIssue, true);
             assert.deepStrictEqual(commands, []);
         });
+
+        test("Rejects profile-scoped logs when custom template omits profileList placeholder", async () => {
+            const profileNode = createMockProfileGroup('backend', ['api'], ['api']);
+            Object.defineProperty(profileNode, 'parent', { value: node });
+            Object.defineProperty(profileNode, 'ChildTreeItems', { value: node.ChildTreeItems });
+            mock.method(context.ui, 'showQuickPick', async (picks: IAzureQuickPickItem<'profile' | 'services' | 'exclusive'>[]) => picks[0]);
+
+            await assert.rejects(composeGroupLogs(context, profileNode), /\$\{profileList\}/);
+
+            assert.strictEqual(context.errorHandling.suppressReportIssue, true);
+            assert.deepStrictEqual(commands, []);
+        });
+
+        test("Rejects service-scoped logs when custom template omits serviceList placeholder", async () => {
+            const profileNode = createMockProfileGroup('backend', ['api', 'worker'], ['worker']);
+            Object.defineProperty(profileNode, 'parent', { value: node });
+            Object.defineProperty(profileNode, 'ChildTreeItems', { value: node.ChildTreeItems });
+            mock.method(context.ui, 'showQuickPick', async (picks: IAzureQuickPickItem<'profile' | 'services' | 'exclusive'>[]) => picks[2]);
+
+            await assert.rejects(composeGroupLogs(context, profileNode), /\$\{serviceList\}/);
+
+            assert.strictEqual(context.errorHandling.suppressReportIssue, true);
+            assert.deepStrictEqual(commands, []);
+        });
     });
 
     suite("profile sub-group utilities", () => {

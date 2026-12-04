@@ -108,6 +108,26 @@ export async function selectComposeLogsCommand(context: IActionContext, folder: 
             'composeCommand': fullComposeCommand,
             'profileList': profileList || '',
             'serviceList': serviceList || ''
+        },
+        undefined,
+        undefined,
+        (selectedTemplate) => {
+            const missingPlaceholders: string[] = [];
+            /* eslint-disable no-template-curly-in-string */
+            if (profileList && !selectedTemplate.template.includes('${profileList}')) {
+                missingPlaceholders.push('${profileList}');
+            }
+            if (serviceList && !selectedTemplate.template.includes('${serviceList}')) {
+                missingPlaceholders.push('${serviceList}');
+            }
+            /* eslint-enable no-template-curly-in-string */
+            if (missingPlaceholders.length > 0) {
+                context.errorHandling.suppressReportIssue = true;
+                throw new Error(vscode.l10n.t(
+                    'The selected "containers.commands.composeLogs" template cannot apply the requested logs scope because it is missing {0}. Update the template or reset it to default.',
+                    missingPlaceholders.join(', ')
+                ));
+            }
         }
     );
 }
@@ -158,9 +178,10 @@ export async function selectCommandTemplate(
     matchContext: string[],
     folder: vscode.WorkspaceFolder | vscode.Uri | undefined,
     additionalVariables: { [key: string]: string },
-    // The following three are overridable for test purposes, but have default values that cover actual usage
+    // The following are overridable for test or validation purposes, with defaults covering actual usage
     templatePicker: TemplatePicker = (i, o) => actionContext.ui.showQuickPick(i, o), // Default is the normal ext.ui.showQuickPick (this longer syntax is because doing `ext.ui.showQuickPick` alone doesn't result in the right `this` further down)
-    getCommandSettings: () => CommandSettings = () => vscode.workspace.getConfiguration(configPrefix).inspect<string | CommandTemplate[]>(`commands.${command}`)
+    getCommandSettings: () => CommandSettings = () => vscode.workspace.getConfiguration(configPrefix).inspect<string | CommandTemplate[]>(`commands.${command}`),
+    validateTemplate?: (selectedTemplate: CommandTemplate) => void
 ): Promise<VoidCommandResponse> {
     // Get the configured settings values
     const commandSettings = getCommandSettings();
@@ -206,6 +227,8 @@ export async function selectCommandTemplate(
     if (!selectedTemplate) {
         throw new Error(vscode.l10n.t('No command template was found for command \'{0}\'', command));
     }
+
+    validateTemplate?.(selectedTemplate);
 
     const isDefault = defaultTemplates.some(t => t.template === selectedTemplate.template);
     actionContext.telemetry.properties.isDefaultCommand = isDefault ? 'true' : 'false';

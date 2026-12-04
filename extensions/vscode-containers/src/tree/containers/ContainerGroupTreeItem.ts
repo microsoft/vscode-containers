@@ -11,7 +11,7 @@ import { LocalRootTreeItemBase } from "../LocalRootTreeItemBase";
 import { getCommonGroupIcon } from "../settings/CommonProperties";
 import { ComposeProfileGroupTreeItem } from './ComposeProfileGroupTreeItem';
 import { getComposeProfilesForContainer, getComposeServiceProfiles } from './composeProfiles';
-import { ComposeConfigFilesLabel, getComposeFiles, getComposeProjectName, getComposeWorkingDirectory } from '../../utils/composeLabels';
+import { ComposeConfigFilesLabel, getComposeEnvFile, getComposeFiles, getComposeProjectName, getComposeWorkingDirectory } from '../../utils/composeLabels';
 import { ContainerProperty, composeProjectLabel, getContainerStateIcon, NonComposeGroupName } from "./ContainerProperties";
 import { DockerContainerInfo } from "./ContainersTreeItem";
 import { ContainerTreeItem } from './ContainerTreeItem';
@@ -83,12 +83,13 @@ export class ContainerGroupTreeItem extends LocalGroupTreeItemBase<DockerContain
         const workingDirectory = getComposeWorkingDirectory(labels);
         const composeFiles = getComposeFiles(labels);
         const projectName = getComposeProjectName(labels);
+        const environmentFile = getComposeEnvFile(labels);
 
         if (!workingDirectory || !composeFiles?.length) {
             return super.loadMoreChildrenImpl(clearCache);
         }
 
-        const serviceProfiles = await getComposeServiceProfiles(workingDirectory, composeFiles, projectName);
+        const serviceProfiles = await getComposeServiceProfiles(workingDirectory, composeFiles, projectName, environmentFile);
         if (!serviceProfiles) {
             return super.loadMoreChildrenImpl(clearCache);
         }
@@ -175,7 +176,9 @@ export class ContainerGroupTreeItem extends LocalGroupTreeItemBase<DockerContain
     }
 
     public async deleteTreeItemImpl(context: IActionContext): Promise<void> {
-        const containers = this.ChildTreeItems;
+        // Use super.ChildTreeItems (the flat unique container list) rather than this.ChildTreeItems,
+        // which may contain ComposeProfileGroupTreeItem folders with duplicate shared containers.
+        const containers = super.ChildTreeItems;
         const errors = [];
 
         for (const container of containers) {

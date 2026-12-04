@@ -56,6 +56,20 @@ export async function multiSelectNodes<T extends AzExtTreeItem>(
     // Filter off parent items (i.e. group items), as it doesn't make sense to perform actions on them, when we don't allow actions to be performed on *only* them
     nodes = nodes.filter(n => ((<MultiSelectNode><unknown>n).canMultiSelect === true) || !(n instanceof AzExtParentTreeItem));
 
+    // Deduplicate selected nodes that refer to the same container ID (for example, a shared
+    // Compose service container selected under multiple profile sub-groups).
+    const seenContainerIds = new Set<string>();
+    nodes = nodes.filter(n => {
+        const containerId = (n as { containerId?: unknown }).containerId;
+        if (typeof containerId === 'string') {
+            if (seenContainerIds.has(containerId)) {
+                return false;
+            }
+            seenContainerIds.add(containerId);
+        }
+        return true;
+    });
+
     // If we end with no nodes, cancel
     if (nodes.length === 0) {
         throw new UserCancelledError();
