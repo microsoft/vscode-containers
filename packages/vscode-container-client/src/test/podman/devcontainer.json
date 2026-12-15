@@ -13,10 +13,10 @@
     "name": "vscode-containers (podman integration)",
     "image": "quay.io/podman/stable:latest",
     "features": {
-        // Match the repo's Node (see .nvmrc -> 22.18, engines.node >= 22) and pin the
+        // Match the repo's Node (see .nvmrc -> 22.24, engines.node >= 22) and pin the
         // pnpm version used by the monorepo (root package.json "packageManager").
         "ghcr.io/devcontainers/features/node:1": {
-            "version": "22.18",
+            "version": "22.24",
             "pnpmVersion": "11.8.0"
         }
     },
