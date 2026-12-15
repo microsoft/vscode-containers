@@ -16,10 +16,10 @@
     // Use the full distribution tag; it includes buildkitd/buildctl in addition to nerdctl/containerd.
     "image": "ghcr.io/containerd/nerdctl:latest",
     "features": {
-        // Match the repo's Node (see .nvmrc -> 22.18, engines.node >= 22) and pin the
+        // Match the repo's Node (see .nvmrc -> 22.21, engines.node >= 22) and pin the
         // pnpm version used by the monorepo (root package.json "packageManager").
         "ghcr.io/devcontainers/features/node:1": {
-            "version": "22.18",
+            "version": "22.21",
             "pnpmVersion": "11.8.0"
         }
     },
