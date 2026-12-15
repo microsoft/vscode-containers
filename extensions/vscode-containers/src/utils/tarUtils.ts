@@ -4,8 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as stream from 'stream';
-import { finished, pipeline } from 'stream/promises';
-import type { ReadEntry } from 'tar';
+import { finished } from 'stream/promises';
 import * as vscode from 'vscode';
 import { getTar } from './lazyPackages';
 
@@ -19,30 +18,44 @@ import { getTar } from './lazyPackages';
 export async function tarUnpackStream(source: stream.Readable, destination: stream.Writable): Promise<void> {
     const tar = await getTar();
 
-    let fileEntry: ReadEntry | undefined;
-    const parser = new tar.Parser({
-        strict: true,
-        filter: () => !fileEntry,
-        onReadEntry: (entry) => {
-            fileEntry = entry;
-            entry.pipe(destination);
-        }
-    });
+    // tar stops reading at the end of the archive. Give it an iterator that it can't close, so the
+    // rest of the source is still read and a failure after the archive still rejects.
+    const chunks = source[Symbol.asyncIterator]();
+    const input: AsyncIterable<Uint8Array> = {
+        [Symbol.asyncIterator]: () => ({
+            next: () => chunks.next(),
+            return: () => Promise.resolve({ done: true, value: undefined }),
+        }),
+    };
 
+    let body: stream.Readable | undefined;
     const destinationDone = finished(destination, { cleanup: true });
-    const sourceDone = pipeline(source, parser).then(() => {
-        if (!fileEntry) {
+    const sourceDone = (async () => {
+        for await (const entry of tar.entries(input, { strict: true })) {
+            if (!body) {
+                body = stream.Readable.fromWeb(entry.body);
+                body.pipe(destination);
+                await Promise.all([finished(body), destinationDone]);
+            }
+        }
+
+        if (!body) {
             throw new Error(vscode.l10n.t('The container file archive contains no file.'));
         }
-    });
+
+        while (!(await chunks.next()).done) {
+            // Discard anything after the archive
+        }
+    })();
+
     try {
         await Promise.all([sourceDone, destinationDone]);
     } catch (error) {
         const failure = error instanceof Error ? error : new Error(String(error));
-        fileEntry?.unpipe(destination);
-        fileEntry?.destroy();
+        body?.unpipe(destination);
+        body?.destroy();
         destination.destroy(failure);
-        parser.abort(failure);
+        source.destroy();
         await Promise.allSettled([sourceDone, destinationDone]);
         throw error;
     }
@@ -65,23 +78,6 @@ export async function tarUnpackStream(source: stream.Readable, destination: stre
 export async function tarPackStream(source: Buffer, sourceFileName: string, atime: Date = new Date(), mtime: Date = new Date(), ctime: Date = new Date(), mode?: number, gid?: number, uid?: number): Promise<NodeJS.ReadableStream> {
     const tar = await getTar();
 
-    const tarPack = new tar.Pack({ portable: true });
-    const readEntry = new tar.ReadEntry(new tar.Header({
-        path: sourceFileName,
-        type: 'File',
-        size: source.length,
-        atime,
-        mtime,
-        ctime,
-        mode,
-        gid,
-        uid,
-    }));
-
-    tarPack.add(readEntry);
-    readEntry.write(source);
-    readEntry.end();
-    tarPack.end();
-
-    return stream.Readable.from(tarPack);
+    const entry = new tar.WriteEntry({ path: sourceFileName, size: source.length, atime, mtime, ctime, mode, gid, uid }, source);
+    return stream.Readable.fromWeb(tar.create({ portable: true }, [entry]));
 }
