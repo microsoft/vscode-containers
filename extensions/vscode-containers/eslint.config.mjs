@@ -4,10 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { azExtEslintRecommended, lazyImportRuleConfig } from '@microsoft/vscode-azext-eng/eslint'; // Other configurations exist
-import { defineConfig } from 'eslint/config';
+import { defineConfig, globalIgnores } from 'eslint/config';
 
 export default defineConfig([
     azExtEslintRecommended,
+    // Node scripts outside of the TypeScript project, like esbuild.mjs. Can be removed once the shared
+    // config of @microsoft/vscode-azext-eng ignores them: https://github.com/microsoft/vscode-azuretools/pull/2437
+    globalIgnores(['scripts/**']),
     lazyImportRuleConfig([
         '@azure/*',
         'handlebars',
