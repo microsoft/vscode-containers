@@ -91,12 +91,31 @@ export abstract class LocalRootTreeItemBase<TItem extends AnyContainerObject, TP
         })];
     }
 
+    protected getTreeItemsForNoFilterResults(): AzExtTreeItem[] {
+        return [
+            new GenericTreeItem(this, {
+                label: l10n.t('No items match the current filter'),
+                iconPath: new ThemeIcon('info'),
+                contextValue: `${this.treePrefix}NoFilterResults`
+            }),
+            new GenericTreeItem(this, {
+                label: l10n.t('Clear Filter'),
+                iconPath: new ThemeIcon('search-stop'),
+                commandId: `vscode-containers.${this.treePrefix}.clearFilter`,
+                contextValue: `${this.treePrefix}ClearFilter`
+            })
+        ];
+    }
+
     public async loadMoreChildrenImpl(clearCache: boolean, context: IActionContext): Promise<AzExtTreeItem[]> {
+        let unfilteredItemCount: number | undefined;
+
         try {
             // eslint-disable-next-line @typescript-eslint/no-floating-promises
             ext.activityMeasurementService.recordActivity('overallnoedit');
 
             this._currentItems = await this.getCachedItems(context, clearCache);
+            unfilteredItemCount = this._currentItems?.length;
             this.groupBySetting = this.getTreeSetting(groupByKey, this.groupBySettingInfo);
             context.telemetry.properties.groupBySetting = this.groupBySetting;
             this.sortBySetting = this.getTreeSetting(sortByKey, this.sortBySettingInfo);
@@ -129,6 +148,9 @@ export abstract class LocalRootTreeItemBase<TItem extends AnyContainerObject, TP
 
         if (this._currentItems.length === 0) {
             context.telemetry.properties.noItems = 'true';
+            if (getTreeFilter(this.treePrefix).isActive && unfilteredItemCount > 0) {
+                return this.getTreeItemsForNoFilterResults();
+            }
             return this.getTreeItemForEmptyList();
         } else {
             return this.groupItems(this._currentItems);
