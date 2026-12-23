@@ -47,7 +47,7 @@
         "@microsoft/vscode-azext-utils": "catalog:",
         "@microsoft/vscode-processutils": "workspace:*",
         "@modelcontextprotocol/server": "2.0.0-beta.4",
-        "hono": "^4.13.16",
+        "hono": "^4.13.26",
         "zod": "catalog:"
     },
     "mocha": {
