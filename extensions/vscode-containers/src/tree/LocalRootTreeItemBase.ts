@@ -120,7 +120,8 @@ export abstract class LocalRootTreeItemBase<TItem extends AnyContainerObject, TP
             this.failedToConnect = true;
             context.telemetry.properties.failedToConnect = 'true';
 
-            if (!this._currentDockerStatus) {
+            // Any status other than 'Installed' may be stale: the runtime could have stopped or been installed since
+            if (this._currentDockerStatus !== 'Installed') {
                 this._currentDockerStatus = await runtimeInstallStatusProvider.isRuntimeInstalled() ? 'Installed' : 'NotInstalled';
             }
 
